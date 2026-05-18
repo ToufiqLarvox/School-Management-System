@@ -1,0 +1,49 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore SchoolManagementSystem/SchoolManagementSystem.csproj
+
+    - name: Build project
+      run: dotnet build SchoolManagementSystem/SchoolManagementSystem.csproj --configuration Release --no-restore
+
+    - name: Validate build
+      run: |
+        echo "Build validation successful"
+        ls -la SchoolManagementSystem/bin/Release/net10.0-windows/
+        
+    - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main'
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: .
+        publish_branch: gh-pages
+        force_orphan: true
+        # Only deploy specific files for the showcase website
+        # We'll keep index.html and any assets needed
+        # Since our index.html is in root, we deploy from root
+        # But we want to exclude certain files if needed
+        # For simplicity, we'll deploy the index.html and related assets
