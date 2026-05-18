@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using System.Windows.Forms;
 using Microsoft.Data.SqlClient;
@@ -344,7 +344,7 @@ namespace SchoolManagementSystem
                     else
                     {
                         string hashedPassword =
-                            HashPassword(txtPassword.Text);
+                            PasswordUtils.HashPassword(txtPassword.Text);
 
                         userQuery = @"
                         UPDATE Users SET
